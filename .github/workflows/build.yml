@@ -1,0 +1,19 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          export CI=1 THEOS=$HOME/theos
+          bash -c "$(curl -fsSL https://raw.githubusercontent.com/theos/theos/master/bin/install-theos)"
+          curl -L https://github.com/theos/sdks/archive/master.tar.gz | tar -xz -C $THEOS/sdks --strip-components=1 sdks-master/iPhoneOS10.3.sdk
+          unzip MusikKu-ios10-v2.zip
+          cd MusikKu
+          make package FINALPACKAGE=1 TARGET=iphone:clang:10.3:10.0
+          make package FINALPACKAGE=1 TARGET=iphone:clang:10.3:10.0 PACKAGE_FORMAT=ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MusikKu
+          path: MusikKu/packages/
